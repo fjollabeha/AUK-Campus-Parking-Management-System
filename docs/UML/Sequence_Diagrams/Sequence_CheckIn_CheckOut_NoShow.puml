@@ -1,0 +1,93 @@
+@startuml
+title AUK Campus Parking Management System\nCheck-In, Check-Out, and No-Show
+
+actor User
+participant "ReservationService" as Service
+participant "ReservationRepository" as Repository
+participant "Reservation" as Reservation
+participant "ReservedState" as Reserved
+participant "CheckedInState" as CheckedIn
+participant "CompletedState" as Completed
+participant "NoShowState" as NoShow
+
+== Check-In ==
+
+User -> Service: checkInReservation(reservationId)
+Service -> Repository: findById(reservationId)
+Repository --> Service: Reservation details
+
+alt Reservation does not exist
+    Service --> User: Return "Reservation not found"
+else Reservation exists
+    alt Status is not Reserved
+        Service --> User: Reject check-in
+    else Status is Reserved
+        Service -> Reservation: checkIn()
+        Reservation -> Reserved: checkIn(reservation)
+        Reserved --> Reservation: Set status = Checked In
+        Reservation -> CheckedIn: Initialize CheckedInState
+        CheckedIn --> Reservation: State initialized
+        Service -> Repository: update(reservationId, reservation)
+        Repository --> Service: Updated reservation
+        Service --> User: Return check-in confirmation
+    end
+end
+
+== Check-Out ==
+
+User -> Service: checkOutReservation(reservationId)
+Service -> Repository: findById(reservationId)
+Repository --> Service: Reservation details
+
+alt Reservation does not exist
+    Service --> User: Return "Reservation not found"
+else Reservation exists
+    alt Status is not Checked In
+        Service --> User: Reject check-out
+    else Status is Checked In
+        Service -> Reservation: checkOut()
+        Reservation -> CheckedIn: checkOut(reservation)
+        CheckedIn --> Reservation: Set status = Completed
+        Reservation -> Completed: Initialize CompletedState
+        Completed --> Reservation: State initialized
+        Service -> Repository: update(reservationId, reservation)
+        Repository --> Service: Updated reservation
+        Service --> User: Return check-out confirmation
+    end
+end
+
+== No-Show ==
+
+User -> Service: markNoShow(reservationId)
+Service -> Repository: findById(reservationId)
+Repository --> Service: Reservation details
+
+alt Reservation does not exist
+    Service --> User: Return "Reservation not found"
+else Reservation exists
+    alt Status is not Reserved
+        Service --> User: Reject no-show update
+    else Status is Reserved
+        Service -> Service: Check current time >= start time + 10 minutes
+        alt Grace period has not passed
+            Service --> User: Reject no-show update
+        else Grace period has passed
+            Service -> Reservation: Set depositStatus = Retained
+            Service -> Reservation: Set status = No Show
+            Service -> Reservation: setState("No Show")
+            Reservation -> NoShow: Initialize NoShowState
+            NoShow --> Reservation: State initialized
+            Service -> Repository: update(reservationId, reservation)
+            Repository --> Service: Updated reservation
+            Service --> User: Return no-show confirmation
+        end
+    end
+end
+
+note over Service, NoShow
+  No-show processing is invoked through markNoShow().
+  The current implementation does not run an automatic
+  background scheduler.
+end note
+
+@enduml

@@ -3,43 +3,64 @@
 title AUK Campus Parking Management System\nReserve a Parking Space
 
 actor Student
-participant "Parking System" as System
-participant "ParkingSpace" as Space
+participant "ReservationService" as Service
+participant "OperatingHours" as Hours
+participant "ReservationRepository" as Repository
 participant "Reservation" as Reservation
-participant "DepositRecord" as Deposit
+participant "ReservedState" as State
 
-Student -> System: Request available spaces\n(startTime, endTime)
-System -> System: Check booking rules
-note right of System
-  - Duration is at most 6 hours
-  - Start time is within 24 hours
-  - User has no other open reservation
-  - Time falls within operating hours
-end note
+Student -> Service: createReservation(reservationData)
 
-System -> Space: isAvailable(startTime, endTime)
-Space --> System: Availability result
+Service -> Service: Validate reservation dates
+Service -> Service: Check startTime < endTime
+Service -> Service: Check maximum duration (6 hours)
+Service -> Service: Check start time is not in the past
+Service -> Service: Check booking is within 24 hours
 
-alt Booking rules are invalid
-    System --> Student: Show validation error
+alt Invalid dates or booking rules
+    Service --> Student: Return validation error
 
-else Booking rules are valid
-    alt Space is unavailable
-        System --> Student: Show no available spaces
+else Basic validation passed
 
-    else Space is available
-        Student -> System: reserveSpace(space, vehicle,\nstartTime, endTime)
-        System -> Reservation: validate()
-        Reservation --> System: Validation result
+    opt Operating hours configured
+        Service -> Hours: isWithinOperatingHours(startTime, endTime)
+        Hours --> Service: Operating hours result
+    end
 
-        alt Reservation is valid
-            System -> Reservation: Create reservation
-            System -> Deposit: Record simulated €1 deposit
-            Deposit --> System: Deposit recorded
-            System --> Student: Reservation confirmed
+    alt Outside operating hours
+        Service --> Student: Return operating hours error
 
-        else Reservation is invalid
-            System --> Student: Show validation error
+    else Operating hours valid or not configured
+
+        Service -> Repository: findAll()
+        Repository --> Service: Existing reservations
+
+        Service -> Service: Check user's open reservations
+        Service -> Service: Check overlapping reservations\nfor the same parking space
+
+        alt User already has an open reservation
+            Service --> Student: Return open reservation error
+
+        else Parking space has an overlapping reservation
+            Service --> Student: Return availability error
+
+        else All booking rules passed
+
+            Service -> Reservation: Create reservation
+            note right of Reservation
+                status = Reserved
+                depositStatus = Held
+                depositAmount = €1
+            end note
+
+            Reservation -> State: setState("Reserved")
+            State --> Reservation: Reserved state initialized
+
+            Service -> Repository: save(reservation)
+            Repository --> Service: Saved reservation
+
+            Service --> Student: Return reservation confirmation
+
         end
     end
 end

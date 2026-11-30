@@ -3,38 +3,59 @@
 title AUK Campus Parking Management System\nCancel a Reservation
 
 actor Student
-participant "Parking System" as System
+participant "ReservationService" as Service
+participant "ReservationRepository" as Repository
 participant "Reservation" as Reservation
-participant "DepositRecord" as Deposit
+participant "ReservedState" as Reserved
+participant "CancelledState" as Cancelled
 
-Student -> System: Request cancellation(reservationId)
-System -> Reservation: Find reservation(reservationId)
-Reservation --> System: Reservation details
+Student -> Service: cancelReservation(reservationId)
+
+Service -> Repository: findById(reservationId)
+Repository --> Service: Reservation details
 
 alt Reservation does not exist
-    System --> Student: Show reservation not found
+    Service --> Student: Return "Reservation not found"
 
 else Reservation exists
-    System -> Reservation: Check cancellation eligibility
 
-    alt Reservation is already cancelled,\ncompleted, or checked in
-        System --> Student: Reject cancellation
+    Service -> Service: Check reservation status
 
-    else Reservation can be cancelled
-        System -> System: Compare current time\nwith scheduled start time
+    alt Status is not Reserved
+        Service --> Student: Reject cancellation
 
-        alt Cancellation is before start time
-            System -> Reservation: cancel()
-            System -> Deposit: refund()
-            Deposit --> System: Deposit marked refunded
-            System --> Student: Cancellation confirmed\n€1 virtual refund recorded
+    else Status is Reserved
 
-        else Cancellation is after start time
-            System -> Reservation: cancel()
-            System -> Deposit: retain()
-            Deposit --> System: Deposit marked retained
-            System --> Student: Cancellation confirmed\n€1 virtual deposit retained
+        Service -> Service: Compare current time\nwith scheduled start time
+
+        alt Cancellation before start time
+            Service -> Service: Set depositStatus = Refunded
+
+        else Cancellation at or after start time
+            Service -> Service: Set depositStatus = Retained
         end
+
+        Service -> Reservation: cancel()
+        Reservation -> Reserved: cancel(reservation)
+        Reserved --> Reservation: Set status = Cancelled
+
+        Reservation -> Cancelled: Create CancelledState
+        Cancelled --> Reservation: Cancelled state initialized
+
+        Service -> Repository: update(reservationId, reservation)
+        Repository --> Service: Updated reservation
+
+        Service --> Student: Return cancellation confirmation
+
+        note right of Reservation
+            depositAmount = €1
+            Early cancellation:
+            depositStatus = Refunded
+
+            Late cancellation:
+            depositStatus = Retained
+        end note
+
     end
 end
 
