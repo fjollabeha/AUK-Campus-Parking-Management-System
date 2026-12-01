@@ -1,5 +1,6 @@
 
 const Reservation = require("../models/Reservation");
+const DepositRecord = require("../models/DepositRecord");
 
 class ReservationService {
     constructor(reservationRepository, operatingHours = null) {
@@ -97,55 +98,70 @@ if (hoursUntilStart > 24) {
 
         // 8. Create and save the reservation
         const reservation = new Reservation({
-            ...reservationData,
-            startTime,
-            endTime,
-            status: "Reserved",
-            depositStatus: "Held",
-            depositAmount: 1
-        });
+    ...reservationData,
+    startTime,
+    endTime,
+    status: "Reserved",
+    depositStatus: "Held",
+    depositAmount: 1
+});
+
+reservation.depositRecord = new DepositRecord({
+    id: `D-${reservation.id}`,
+    reservationId: reservation.id,
+    amount: reservation.depositAmount,
+    status: "Held"
+});
 
         return this.reservationRepository.save(reservation);
     }
 
-    // CANCEL A RESERVATION
-    cancelReservation(reservationId) {
-        const reservation =
-            this.reservationRepository.findById(reservationId);
+   // CANCEL A RESERVATION
+cancelReservation(reservationId) {
+    const reservation =
+        this.reservationRepository.findById(reservationId);
 
-        // 1. Check whether the reservation exists
-        if (!reservation) {
-            throw new Error("Reservation not found.");
-        }
+    // 1. Check whether the reservation exists
+    if (!reservation) {
+        throw new Error("Reservation not found.");
+    }
 
-        // 2. Only reservations awaiting arrival can be cancelled
-        if (reservation.status !== "Reserved") {
-            throw new Error(
-                "Only reservations that have not been checked in can be cancelled."
-            );
-        }
-
-        const now = new Date();
-
-       
-        // 3. Early cancellation: refund the simulated deposit
-        if (now < new Date(reservation.startTime)) {
-            reservation.depositStatus = "Refunded";
-        } else {
-            // 4. Late cancellation: retain the simulated deposit
-            reservation.depositStatus = "Retained";
-        }
-
-        // 5. Cancel through the State Pattern
-        reservation.cancel();
-
-
-        return this.reservationRepository.update(
-            reservationId,
-            reservation
+    // 2. Only reservations awaiting arrival can be cancelled
+    if (reservation.status !== "Reserved") {
+        throw new Error(
+            "Only reservations that have not been checked in can be cancelled."
         );
     }
 
+    const now = new Date();
+
+    // 3. Create a deposit record if one does not exist
+    if (!reservation.depositRecord) {
+        reservation.depositRecord = new DepositRecord({
+            id: `D-${reservation.id}`,
+            reservationId: reservation.id,
+            amount: reservation.depositAmount || 1,
+            status: "Held"
+        });
+    }
+
+    // 4. Early cancellation: refund; late cancellation: retain
+    if (now < new Date(reservation.startTime)) {
+        reservation.depositStatus = "Refunded";
+        reservation.depositRecord.refund();
+    } else {
+        reservation.depositStatus = "Retained";
+        reservation.depositRecord.retain();
+    }
+
+    // 5. Cancel through the State Pattern
+    reservation.cancel();
+
+    return this.reservationRepository.update(
+        reservationId,
+        reservation
+    );
+}
     // CHECK IN A RESERVATION
     checkInReservation(reservationId) {
         const reservation =
@@ -218,9 +234,19 @@ if (hoursUntilStart > 24) {
                 "The 10-minute check-in grace period has not passed."
             );
         }
+// 4. Retain the simulated deposit
+reservation.depositStatus = "Retained";
 
-        // 4. Retain the simulated deposit
-        reservation.depositStatus = "Retained";
+if (!reservation.depositRecord) {
+    reservation.depositRecord = new DepositRecord({
+        id: `D-${reservation.id}`,
+        reservationId: reservation.id,
+        amount: reservation.depositAmount || 1,
+        status: "Held"
+    });
+}
+
+reservation.depositRecord.retain();
 
        // 5. Update the reservation status and state
 reservation.status = "No Show";
