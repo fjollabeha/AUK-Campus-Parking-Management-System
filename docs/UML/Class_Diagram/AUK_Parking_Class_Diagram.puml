@@ -1,143 +1,217 @@
 @startuml
 title AUK Campus Parking Management System\nUML Class Diagram
 
-abstract class User {
-    - userId: String 
+class User {
+    - id: String
     - name: String
-    - universityId: String
-    - email: String
-    - active: Boolean
-    + viewReservations(): List<Reservation>
+    - role: String
 }
 
-class Student { 
-    + viewAvailableSpaces(start, end)
-    + reserveSpace(space, vehicle, start, end)
-    + cancelReservation(id): Boolean
+User ..> UserRole : has role
+RolePermissions ..> UserRole : defines permissions for
+RolePermissions ..> User : checks permissions
+
+class AuthService {
+    - users: Map
+    - sessions: Map
+    + addUser(userData): User
+    + getUser(id): User
+    + listUsers(): Array
+    + removeUser(id): Boolean
+    + login(id, password): String
+    + getSessionUser(token): User
+    + logout(token): void
 }
 
-class StaffMember {
-    + viewAvailableSpaces(start, end)
-    + reserveSpace(space, vehicle, start, end)
-    + cancelReservation(id): Boolean
-}
-
-class SecurityPersonnel {
-    + checkIn(reservationId): Boolean
-    + checkOut(reservationId): Boolean
-}
-
-class Administrator {
-    + addParkingSpace(space): void
-    + updateSpaceStatus(id, status): void
-    + manageUser(userId): void
-    + cancelReservation(id): Boolean
-    + setOperatingHours(hours): void
-}
+AuthService ..> User : manages
 
 class Vehicle {
     - vehicleId: String
+    - userId: String
     - licensePlate: String
     - make: String
     - model: String
     - color: String
     - approved: Boolean
-    + requestApproval(): void
-    + approve(): void
-}
-
-class ParkingSpace {
-    - spaceId: String
-    - permittedUserType: UserType
-    - status: SpaceStatus
-    + isAvailable(start, end): Boolean
-    + updateStatus(status): void
-}
-
-class Reservation {
-    - reservationId: String
-    - startTime: DateTime
-    - endTime: DateTime
-    - status: ReservationStatus
-    - checkInTime: DateTime
-    - checkOutTime: DateTime
-    + validate(): Boolean
-    + cancel(): void
-    + checkIn(time): void
-    + checkOut(time): void
-    + markNoShow(): void
+    + requestApproval(): Vehicle
+    + approve(): Vehicle
 }
 
 class DepositRecord {
-    - depositId: String
-    - amount: Decimal = 1.00
-    - status: DepositStatus
-    - updatedAt: DateTime
-    + refund(): void
-    + retain(): void
+    - id: String
+    - reservationId: String
+    - amount: Number
+    - status: String
+    - updatedAt: Date
+    + refund(): DepositRecord
+    + retain(): DepositRecord
+}
+
+class ParkingSpace {
+    - id: String
+    - status: String = "Available"
+    + updateStatus(status): ParkingSpace
+    + isAvailable(): Boolean
+}
+
+class ParkingSpaceRepository {
+    - spaces: Map
+    + save(space): Object
+    + findById(id): Object
+    + findAll(): Array
+    + updateStatus(id, status): Object
+}
+
+class Reservation {
+    - id: String
+    - userId: String
+    - vehicleId: String
+    - parkingSpaceId: String
+    - startTime: Date
+    - endTime: Date
+    - status: String
+    - depositStatus: String
+    - depositAmount: Number
+    - depositRecord: DepositRecord
+    - state: Object
+    + setState(status): void
+    + checkIn(): Reservation
+    + checkOut(): Reservation
+    + cancel(): Reservation
+}
+
+class ReservedState {
+    + name: String
+    + checkIn(reservation): Reservation
+    + cancel(reservation): Reservation
+}
+
+class CheckedInState {
+    + name: String
+    + checkOut(reservation): Reservation
+}
+
+class CompletedState {
+    + name: String
+}
+
+class CancelledState {
+    + name: String
+}
+
+class NoShowState {
+    + name: String
+}
+
+class ReservationRepository {
+    - reservations: Array
+    + save(reservation): Reservation
+    + findById(id): Reservation
+    + findAll(): Array
+    + update(id, updatedData): Reservation
+    + delete(id): Boolean
+}
+
+class ReservationService {
+    - reservationRepository: ReservationRepository
+    - operatingHours: OperatingHours
+    + createReservation(reservationData): Reservation
+    + cancelReservation(reservationId): Reservation
+    + checkInReservation(reservationId): Reservation
+    + checkOutReservation(reservationId): Reservation
+    + markNoShow(reservationId): Reservation
+}
+
+class SecurityService {
+    - reservationService: ReservationService
+    - reservationRepository: ReservationRepository
+    - depositService: DepositService
+    + requireSecurity(actor): void
+    + verifyVehicle(reservationId, vehicleId): Reservation
+    + checkIn(actor, reservationId, vehicleId): Reservation
+    + checkOut(actor, reservationId, vehicleId): Reservation
+    + markNoShow(actor, reservationId): Reservation
+}
+
+class AdminParkingService {
+    - parkingSpaceRepository: ParkingSpaceRepository
+    - reservationRepository: ReservationRepository
+    + setAvailability(actor, spaceId, available): Object
 }
 
 class OperatingHours {
-    - dayOfWeek: String
-    - openingTime: Time
-    - closingTime: Time
-    + allows(start, end): Boolean
+    - openingTime: String
+    - closingTime: String
+    + isWithinOperatingHours(startTime, endTime): Boolean
 }
 
-enum UserType {
-    STUDENT
-    STAFF
-    PROFESSOR
-    VISITOR
+class DepositService {
+    - reservationRepository: ReservationRepository
+    + settle(reservationId, policy): String
+    + refund(reservationId): String
+    + retain(reservationId): String
 }
 
-enum SpaceStatus {
-    AVAILABLE 
-    RESERVED
-    OCCUPIED
-    OUT_OF_SERVICE
+abstract class DepositPolicy {
+    + settle(): String
+}
+
+class RefundDepositPolicy {
+    + settle(): String
+}
+
+class RetainDepositPolicy {
+    + settle(): String
+}
+
+DepositPolicy <|-- RefundDepositPolicy
+DepositPolicy <|-- RetainDepositPolicy
+DepositService ..> DepositPolicy : uses
+
+enum UserRole {
+    student
+    staff
+    security
+    admin
+}
+
+class RolePermissions {
+    + permissionsFor(role): Array
+    + can(user, permission): Boolean
 }
 
 enum ReservationStatus {
-    RESERVED
-    CHECKED_IN
-    COMPLETED
-    CANCELLED
-    NO_SHOW
+    Reserved
+    "Checked In"
+    Completed
+    Cancelled
+    "No Show"
 }
-
-enum DepositStatus {
-    PENDING
-    REFUNDED
-    RETAINED
-}
-
-User <|-- Student
-User <|-- StaffMember
-User <|-- SecurityPersonnel
-User <|-- Administrator
 
 User "1" -- "0..*" Vehicle : registers 
 User "1" -- "0..*" Reservation : makes
 Vehicle "1" -- "0..*" Reservation : used for
 ParkingSpace "1" -- "0..*" Reservation : assigned to
+ParkingSpaceRepository ..> ParkingSpace : stores
+ReservationRepository ..> Reservation : stores
+ReservationService ..> ReservationRepository : uses
+ReservationService ..> OperatingHours : checks availability
+SecurityService ..> ReservationService : uses
+SecurityService ..> ReservationRepository : verifies reservations
+SecurityService ..> DepositService : handles refunds
+AdminParkingService ..> ParkingSpaceRepository : manages spaces
+AdminParkingService ..> ReservationRepository : checks active reservations
+Reservation *-- ReservedState : current state
+Reservation ..> CheckedInState : transitions to
+Reservation ..> CompletedState : transitions to
+Reservation ..> CancelledState : transitions to
+Reservation ..> NoShowState : transitions to
 
 Reservation "1" *-- "1" DepositRecord : deposit
+DepositService ..> DepositRecord : creates and updates
 
-Administrator ..> ParkingSpace : manages
-Administrator ..> OperatingHours : configures
-Administrator ..> Reservation : manages
-SecurityPersonnel ..> Reservation : verifies
-OperatingHours ..> Reservation : validates time
-
-ParkingSpace ..> UserType
-ParkingSpace ..> SpaceStatus
 Reservation ..> ReservationStatus
 DepositRecord ..> DepositStatus
-
-Student -[hidden]right- StaffMember
-StaffMember -[hidden]right- SecurityPersonnel
-SecurityPersonnel -[hidden]right- Administrator
 
 Vehicle -[hidden]right- ParkingSpace
 ParkingSpace -[hidden]right- OperatingHours
