@@ -1,0 +1,23 @@
+:root { font-family: system-ui, sans-serif; color: #1b2934; background: #f1f5f8; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.layout { max-width: 880px; margin: 0 auto; padding: 30px 16px; }
+header { padding: 10px 0 20px; }
+h1 { margin: 0 0 4px; color: #073b62; }
+h2 { font-size: 1.2rem; margin-top: 0; }
+p { line-height: 1.5; }
+.card { background: white; border: 1px solid #d8e3e9; border-radius: 10px; padding: 22px; margin: 0 0 18px; box-shadow: 0 3px 10px #10293b0c; }
+form { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 14px; }
+label { display: flex; flex-direction: column; gap: 5px; font-weight: 600; font-size: .94rem; }
+input, select, button { font: inherit; padding: 9px 11px; border-radius: 6px; }
+input, select { border: 1px solid #aebdca; min-width: 0; width: 100%; }
+button { border: 0; color: white; background: #08659d; cursor: pointer; align-self: end; }
+button:hover { background: #004a78; }
+button.secondary { background: #e5edf3; color: #15344b; }
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.title-row h2 { margin: 0 0 12px; }
+.hint, footer { font-size: .89rem; color: #546577; }
+.entry { border-top: 1px solid #e0e8ec; padding: 11px 0; }
+.entry button { margin: 6px 5px 0 0; font-size: .9rem; }
+#message { min-height: 1.5em; color: #9c371c; font-weight: 600; }
+[hidden] { display: none !important; }

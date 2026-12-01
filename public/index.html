@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AUK Campus Parking</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="layout">
+    <header>
+      <h1>AUK Campus Parking</h1>
+      <p>SWEN 383 · Project Part 2 · Working course prototype</p>
+    </header>
+
+    <p id="message" role="status" aria-live="polite"></p>
+
+    <section id="login-panel" class="card">
+      <h2>Sign in</h2>
+      <form id="login-form">
+        <label>University / assigned ID <input id="login-id" required autocomplete="username" placeholder="S1001"></label>
+        <label>Password <input id="login-password" type="password" required autocomplete="current-password"></label>
+        <button type="submit">Log in</button>
+      </form>
+      <p class="hint">Demo only: S1001 (student), STAFF1001 (staff), SEC1001 (security), ADM1001 (admin). Password: <code>DemoPass123!</code></p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="card">
+        <div class="title-row"><h2>My account</h2><button id="logout-btn" class="secondary">Log out</button></div>
+        <p id="identity"></p>
+        <p id="permissions" class="hint"></p>
+      </div>
+
+      <section id="create-panel" class="card" hidden>
+        <h2>Reserve parking</h2>
+        <form id="reservation-form">
+          <label>Parking space ID <input name="space" value="A01" required></label>
+          <label>Vehicle ID <input name="vehicle" value="V001" required></label>
+          <label>Arrival <input name="start" type="datetime-local" required></label>
+          <label>Departure <input name="end" type="datetime-local" required></label>
+          <button type="submit">Create reservation</button>
+        </form>
+        <p class="hint">Maximum 6 hours · Book within 24 hours · One open reservation · Virtual €1 deposit</p>
+      </section>
+
+      <section class="card">
+        <div class="title-row"><h2>Reservations</h2><button id="refresh-btn" class="secondary">Refresh</button></div>
+        <p class="hint">Students and staff see only their reservations. Security and administrators can view all.</p>
+        <div id="reservation-list"></div>
+      </section>
+
+      <section id="admin-panel" class="card" hidden>
+        <h2>Administrator: user accounts</h2>
+        <form id="user-form">
+          <label>User ID <input name="id" required placeholder="S2002"></label>
+          <label>Name <input name="name" required placeholder="User name"></label>
+          <label>Role
+            <select name="role">
+              <option value="student">Student</option>
+              <option value="staff">Staff</option>
+              <option value="security">Security</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </label>
+          <label>Initial password <input name="password" type="password" minlength="10" required></label>
+          <button type="submit">Create user</button>
+        </form>
+        <div id="user-list"></div>
+        <p class="hint">Parking closures, operating-hour changes, and special admin actions belong to Member 4.</p>
+      </section>
+    </section>
+
+    <footer>Prototype records and sessions reset when the server restarts. No real payments are processed.</footer>
+  </main>
+</body>
+</html>

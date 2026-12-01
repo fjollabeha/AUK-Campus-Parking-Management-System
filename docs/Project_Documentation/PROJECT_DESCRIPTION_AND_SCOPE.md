@@ -6,6 +6,8 @@
 **Project:** AUK Campus Parking Management System  
 **Prepared by:** Enis Popovic - Project Description & Scope
 
+> **Part 2 update:** This document records the agreed design baseline from Part 1. For the actual implementation status, application architecture, role permissions, and remaining team integration work, see [Part 2 Requirements and Scope](PART2_REQUIREMENTS_AND_SCOPE.md). Not every feature described below is implemented yet.
+
 ---
 
 ## 1. Project Overview

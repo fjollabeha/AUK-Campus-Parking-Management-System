@@ -9,7 +9,7 @@ A software design project for a campus parking management system at the American
 - **Instructor:** Valon Raca
 - **Team:** Enisi me Bijat
 - **Team Members:** Marigona, Enis, Anese, and Fjolla
-- **Project Part:** Part 1
+- **Project Part:** Part 1 (design) and Part 2 (implementation in progress)
 - **Presentation Date:** October 29, 2026
 
 ## Project Overview
@@ -17,6 +17,34 @@ A software design project for a campus parking management system at the American
 The AUK Campus Parking Management System is designed to help students and staff reserve parking spaces on campus. The system also supports administrators in managing parking availability and security personnel in confirming vehicle arrivals and departures.
 
 This project focuses on defining the system's scope, modeling its structure and interactions using UML diagrams, and identifying design risks and suitable design patterns.
+
+## Part 2 — Run the Application
+
+The implementation is a simple **Node.js web application**. It uses only built-in Node.js modules (Node 18 or newer); no `npm install` is required.
+
+1. Open a terminal in this repository.
+2. Run `npm start`.
+3. Open **http://localhost:3000** in your browser.
+4. Run `npm test` in a second terminal to run both reservation and access-control tests.
+
+For the classroom demonstration, use any of these accounts with password **`DemoPass123!`**:
+
+| Login ID | Role | What it can do |
+| --- | --- | --- |
+| `S1001` | Student | Reserve and cancel personal bookings |
+| `STAFF1001` | Staff | Same reservation rights as student |
+| `SEC1001` | Security | View reservations and confirm arrival/departure |
+| `ADM1001` | Administrator | View reservations and manage user accounts |
+
+This is a **local course prototype**. Accounts and reservations are held in memory and reset on restart. The demo passwords must not be used in a public deployment. For non-demo startup (`NODE_ENV=production`), set `ADMIN_ID` and `ADMIN_PASSWORD` and use a secure HTTPS deployment; additional persistence/security work is required for actual production use.
+
+Person 1 added the application foundation, sign-in, role permissions, and automated tests. Person 3's reservation service already provides booking and cancellation behavior. The remaining teammates will integrate the final domain model, parking availability, configurable hours, deposit check-in refund, and automated no-shows before the whole application can be considered complete.
+
+**Part 2 documentation:**
+
+- [Updated Requirements & Scope — Person 1](docs/Project_Documentation/PART2_REQUIREMENTS_AND_SCOPE.md)
+- [Project Overview and Implementation — Person 1 Report Section](docs/Deliverables/PART2_MEMBER1_REPORT_SECTION.md)
+- [Person 1 Defense Cheat Sheet](docs/Deliverables/MEMBER1_DEFENSE_CHEATSHEET.md)
 
 ## Main Features
 
