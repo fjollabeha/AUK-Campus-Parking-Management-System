@@ -2,9 +2,9 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
-const { can, permissionsFor } = require("./auth/roles");
+const { can, permissionsFor } = require("../authentication/roles");
 
-const PUBLIC_DIR = path.join(__dirname, "..", "public");
+const PUBLIC_DIR = path.join(__dirname, "..", "..", "public");
 const STATIC_FILES = {
     "/": ["index.html", "text/html; charset=utf-8"],
     "/app.js": ["app.js", "application/javascript; charset=utf-8"],

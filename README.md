@@ -1,72 +1,153 @@
 # AUK Campus Parking Management System
 
-A software design project for a campus parking management system at the American University in Kosovo (AUK), developed for **SWEN 383 — Software Design Principles and Patterns**.
+A campus parking management system designed for the American University in Kosovo (AUK), developed for **SWEN 383 - Software Design Principles and Patterns**.
 
 ## Project Information
 
-- **Course:** SWEN 383 — Software Design Principles and Patterns
-- **Institution:** RIT Kosovo
-- **Instructor:** Valon Raca
-- **Team:** Enisi me Bijat
-- **Team Members:** Marigona, Enis, Anese, and Fjolla
-- **Project Part:** Part 1 (design) and Part 2 (implementation in progress)
-- **Presentation Date:** October 29, 2026
+| Detail | Information |
+|---|---|
+| Course | SWEN 383 - Software Design Principles and Patterns |
+| Institution | RIT Kosovo |
+| Instructor | Valon Raca |
+| Team | Enisi me Bijat |
+| Team Members | Marigona, Enis, Anese, and Fjolla |
+| Project Parts | Part 1 - Design; Part 2 - Implementation |
+| Presentation Date | December 2, 2026 |
 
 ## Project Overview
 
-The AUK Campus Parking Management System is designed to help students and staff reserve parking spaces on campus. The system also supports administrators in managing parking availability and security personnel in confirming vehicle arrivals and departures.
+The AUK Campus Parking Management System is designed to help students and staff reserve parking spaces on campus. It also supports administrators in managing parking availability and security personnel in confirming vehicle arrivals and departures.
 
-This project focuses on defining the system's scope, modeling its structure and interactions using UML diagrams, and identifying design risks and suitable design patterns.
-
-## Part 2 — Run the Application
-
-The implementation is a simple **Node.js web application**. It uses only built-in Node.js modules (Node 18 or newer); no `npm install` is required.
-
-1. Open a terminal in this repository.
-2. Run `npm start`.
-3. Open **http://localhost:3000** in your browser.
-4. Run `npm test` in a second terminal to run both reservation and access-control tests.
-
-For the classroom demonstration, use any of these accounts with password **`DemoPass123!`**:
-
-| Login ID | Role | What it can do |
-| --- | --- | --- |
-| `S1001` | Student | Reserve and cancel personal bookings |
-| `STAFF1001` | Staff | Same reservation rights as student |
-| `SEC1001` | Security | View reservations and confirm arrival/departure |
-| `ADM1001` | Administrator | View reservations and manage user accounts |
-
-This is a **local course prototype**. Accounts and reservations are held in memory and reset on restart. The demo passwords must not be used in a public deployment. For non-demo startup (`NODE_ENV=production`), set `ADMIN_ID` and `ADMIN_PASSWORD` and use a secure HTTPS deployment; additional persistence/security work is required for actual production use.
-
-Person 1 added the application foundation, sign-in, role permissions, and automated tests. Person 3's reservation service already provides booking and cancellation behavior. The remaining teammates will integrate the final domain model, parking availability, configurable hours, deposit check-in refund, and automated no-shows before the whole application can be considered complete.
-
-**Part 2 documentation:**
-
-- [Updated Requirements & Scope — Person 1](docs/Project_Documentation/PART2_REQUIREMENTS_AND_SCOPE.md)
-- [Project Overview and Implementation — Person 1 Report Section](docs/Deliverables/PART2_MEMBER1_REPORT_SECTION.md)
-- [Person 1 Defense Cheat Sheet](docs/Deliverables/MEMBER1_DEFENSE_CHEATSHEET.md)
+The project applies software design principles and patterns through requirements analysis, UML modeling, architectural design, and implementation.
 
 ## Main Features
 
 - Reserve a parking space.
-- Cancel a parking reservation.
+- Cancel an existing parking reservation.
 - Manage parking space availability.
 - Track reservation and deposit statuses.
 - Confirm vehicle arrivals and departures.
 - Apply reservation time limits, operating hours, and cancellation rules.
+- Support role-based access for students, staff, security personnel, and administrators.
+
+## Technologies
+
+- **Runtime:** Node.js (version 18 or newer)
+- **Backend:** Node.js built-in modules
+- **Frontend:** HTML, CSS, and JavaScript
+- **Testing:** Node.js built-in test runner
+- **Modeling:** UML and PlantUML
+- **Version Control:** Git and GitHub
+
+No external npm packages are required.
+
+## Running the Application
+
+### Requirements
+
+- Node.js 18 or newer
+- A web browser
+
+### Start the Application
+
+1. Clone or download the repository.
+2. Open the project folder in VS Code.
+3. Open a terminal in the repository's root directory.
+4. Start the application:
+
+   ```bash
+   npm start
+   ```
+
+5. Open the application in your browser:
+
+   `http://localhost:3000`
+
+### Run Automated Tests
+
+To run the automated test suite:
+
+```bash
+npm test
+```
+
+The tests cover authentication, application access, reservation functionality, and administration services.
+
+### Demo Accounts
+
+For the classroom demonstration, use the following accounts with the password `DemoPass123!`.
+
+| Login ID | Role | Access |
+|---|---|---|
+| `S1001` | Student | Reserve and cancel personal bookings |
+| `STAFF1001` | Staff | Reservation functionality |
+| `SEC1001` | Security | View reservations and confirm arrival/departure |
+| `ADM1001` | Administrator | Administrative functionality |
+
+**Note:** This is a local course prototype. Accounts and reservations are held in memory and reset when the application restarts. Demo credentials must not be used in a public deployment. Production deployment requires additional persistence and security work.
+
+## Project Structure
+
+The repository is organized into application code, automated tests, documentation, and UML diagrams.
+
+```text
+AUK-Campus-Parking-Management-System/
+│
+├── public/                     # Frontend files
+│   ├── index.html
+│   ├── styles.css
+│   └── app.js
+│
+├── src/
+│   ├── application/            # Application entry points
+│   ├── authentication/         # Authentication and access control
+│   ├── domain/                 # Core domain models
+│   ├── repositories/           # Data access and storage
+│   ├── reservation-states/     # Reservation state management
+│   ├── services/               # Application services
+│   └── strategies/             # Strategy implementations
+│
+├── tests/
+│   ├── authentication/         # Authentication and access tests
+│   ├── reservations/           # Reservation tests
+│   └── administration/         # Administration tests
+│
+├── docs/
+│   ├── Deliverables/           # Final project deliverables
+│   ├── Defense_Materials/      # Presentation and defense preparation
+│   ├── Project_Documentation/  # Requirements and project documentation
+│   └── UML/
+│       ├── Class_Diagram/
+│       └── Sequence_Diagrams/
+│
+├── package.json
+└── README.md
+```
 
 ## Project Documentation
 
-- **[Project Part 1 Report (PDF)](docs/Deliverables/SWEN383_P1_EnisiMeBijat.pdf)**
-- **[Five-Minute Presentation Outline](docs/Deliverables/Presentation_Outline.md)**
+### Main Deliverables
+
+- [Project Part 1 Report (PDF)](docs/Deliverables/SWEN383_P1_EnisiMeBijat.pdf)
+- [Five-Minute Presentation Outline](docs/Deliverables/Presentation_Outline.md)
+
+### Project Documentation
+
 - [Project Description and Scope](docs/Project_Documentation/PROJECT_DESCRIPTION_AND_SCOPE.md)
 - [Design Risks and Patterns](docs/Project_Documentation/Design_Risks_and_Patterns.md)
+- [Updated Requirements and Scope - Person 1](docs/Project_Documentation/PART2_REQUIREMENTS_AND_SCOPE.md)
+- [Marigona - Part 2 Design and Testing](docs/Project_Documentation/Marigona_Part2_Design_and_Testing.md)
+
+### Defense Materials
+
+- [Person 1 Report Section](docs/Defense_Materials/PART2_MEMBER1_REPORT_SECTION.md)
+- [Person 1 Defense Cheat Sheet](docs/Defense_Materials/MEMBER1_DEFENSE_CHEATSHEET.md)
 
 ## UML Diagrams
 
 ### Class Diagram
 
-The class diagram represents the main classes, attributes, methods, and relationships in the parking management system.
+The class diagram represents the main system classes, their attributes, methods, and relationships.
 
 - [View Class Diagram (PNG)](docs/UML/Class_Diagram/AUK_Parking_Class_Diagram.png)
 - [View PlantUML Source](docs/UML/Class_Diagram/AUK_Parking_Class_Diagram.puml)
@@ -74,27 +155,46 @@ The class diagram represents the main classes, attributes, methods, and relation
 
 ### Sequence Diagrams
 
-The sequence diagrams illustrate key interactions within the system.
+The sequence diagrams illustrate the interactions between system components during important operations.
 
 **1. Reserve a Parking Space**
+
 - [View Diagram (PNG)](docs/UML/Sequence_Diagrams/Sequence_Reserve_Parking.png)
 - [View PlantUML Source](docs/UML/Sequence_Diagrams/Sequence_Reserve_Parking.puml)
 
 **2. Cancel a Reservation**
+
 - [View Diagram (PNG)](docs/UML/Sequence_Diagrams/Sequence_Cancel_Reservation.png)
 - [View PlantUML Source](docs/UML/Sequence_Diagrams/Sequence_Cancel_Reservation.puml)
 
 **3. Administrator Manages Parking Availability**
+
 - [View Diagram (PNG)](docs/UML/Sequence_Diagrams/Sequence_Admin_Manage_Availability.png)
 - [View PlantUML Source](docs/UML/Sequence_Diagrams/Sequence_Admin_Manage_Availability.puml)
 
+**4. Check-In, Check-Out, and No-Show**
+
+- [View Diagram (PNG)](docs/UML/Sequence_Diagrams/Sequence_CheckIn_CheckOut_NoShow.png)
+- [View PlantUML Source](docs/UML/Sequence_Diagrams/Sequence_CheckIn_CheckOut_NoShow.puml)
+
 ## Design Risks and Patterns
 
-- **Double booking:** The Repository Pattern can centralize reservation data access. Database transactions and conflict checks are also needed to prevent overlapping reservations.
-- **Incorrect reservation or deposit statuses:** The State Pattern is a proposed approach for organizing status-dependent behavior and valid state transitions.
+| Design Risk | Proposed Pattern or Solution |
+|---|---|
+| Double booking | Repository Pattern to centralize reservation data access, supported by conflict checks and database transactions |
+| Incorrect reservation or deposit statuses | State Pattern to organize status-dependent behavior and valid state transitions |
 
-These patterns are proposed design approaches for the identified risks.
+These patterns represent proposed design approaches for addressing the identified risks.
+
+## Team
+
+**Enisi me Bijat**
+
+- Marigona
+- Enis
+- Anese
+- Fjolla
 
 ## Repository
 
-[**AUK Campus Parking Management System — GitHub**](https://github.com/fjollabeha/AUK-Campus-Parking-Management-System)
+[**AUK Campus Parking Management System - GitHub**](https://github.com/fjollabeha/AUK-Campus-Parking-Management-System)

@@ -1,6 +1,6 @@
 
-const Reservation = require("../models/Reservation");
-const DepositRecord = require("../models/DepositRecord");
+const Reservation = require("../domain/Reservation");
+const DepositRecord = require("../domain/DepositRecord");
 
 class ReservationService {
     constructor(reservationRepository, operatingHours = null) {

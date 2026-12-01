@@ -1,9 +1,9 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const AuthService = require("../src/auth/AuthService");
-const ReservationRepository = require("../src/repositories/ReservationRepository");
-const ReservationService = require("../src/services/ReservationService");
-const createApp = require("../src/app");
+const AuthService = require("../../src/authentication/AuthService");
+const ReservationRepository = require("../../src/repositories/ReservationRepository");
+const ReservationService = require("../../src/services/ReservationService");
+const createApp = require("../../src/application/app");
 
 async function withApp(run) {
     const auth = new AuthService();

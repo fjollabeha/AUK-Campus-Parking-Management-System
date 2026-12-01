@@ -2,10 +2,10 @@
 const { test } = require("node:test");
 const assert = require("node:assert");
 
-const Reservation = require("../src/models/Reservation");
-const ReservationRepository = require("../src/repositories/ReservationRepository");
-const ReservationService = require("../src/services/ReservationService");
-const OperatingHours = require("../src/models/OperatingHours");
+const Reservation = require("../../src/domain/Reservation");
+const ReservationRepository = require("../../src/repositories/ReservationRepository");
+const ReservationService = require("../../src/services/ReservationService");
+const OperatingHours = require("../../src/domain/OperatingHours");
 
 test("A valid reservation should be created successfully", () => {
     const repository = new ReservationRepository();

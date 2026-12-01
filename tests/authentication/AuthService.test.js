@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const AuthService = require("../src/auth/AuthService");
-const { ROLES, can } = require("../src/auth/roles");
+const AuthService = require("../../src/authentication/AuthService");
+const { ROLES, can } = require("../../src/authentication/roles");
 
 test("all four roles have the agreed permissions", () => {
     assert.equal(can({ role: ROLES.STUDENT }, "reservation:create"), true);

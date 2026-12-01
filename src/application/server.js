@@ -1,6 +1,6 @@
-const AuthService = require("./auth/AuthService");
-const ReservationRepository = require("./repositories/ReservationRepository");
-const ReservationService = require("./services/ReservationService");
+const AuthService = require("../authentication/AuthService");
+const ReservationRepository = require("../repositories/ReservationRepository");
+const ReservationService = require("../services/ReservationService");
 const createApp = require("./app");
 
 const authService = new AuthService();

@@ -1,5 +1,5 @@
-const { RefundDepositPolicy, RetainDepositPolicy } = require("../policies/DepositPolicy");
-const DepositRecord = require("../models/DepositRecord");
+const { RefundDepositPolicy, RetainDepositPolicy } = require("../strategies/DepositPolicy");
+const DepositRecord = require("../domain/DepositRecord");
 
 class DepositService {
     constructor(reservationRepository) {

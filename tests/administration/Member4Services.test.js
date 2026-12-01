@@ -1,12 +1,12 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const ParkingSpaceRepository = require("../src/repositories/ParkingSpaceRepository");
-const ReservationRepository = require("../src/repositories/ReservationRepository");
-const ReservationService = require("../src/services/ReservationService");
-const AdminParkingService = require("../src/services/AdminParkingService");
-const SecurityService = require("../src/services/SecurityService");
-const DepositService = require("../src/services/DepositService");
-const { RefundDepositPolicy, RetainDepositPolicy } = require("../src/policies/DepositPolicy");
+const ParkingSpaceRepository = require("../../src/repositories/ParkingSpaceRepository");
+const ReservationRepository = require("../../src/repositories/ReservationRepository");
+const ReservationService = require("../../src/services/ReservationService");
+const AdminParkingService = require("../../src/services/AdminParkingService");
+const SecurityService = require("../../src/services/SecurityService");
+const DepositService = require("../../src/services/DepositService");
+const { RefundDepositPolicy, RetainDepositPolicy } = require("../../src/strategies/DepositPolicy");
 
 const admin = { role: "Administrator" };
 const guard = { role: "SecurityPersonnel" };

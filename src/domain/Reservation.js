@@ -1,9 +1,9 @@
 
-const ReservedState = require("../states/ReservedState");
-const CheckedInState = require("../states/CheckedInState");
-const CompletedState = require("../states/CompletedState");
-const CancelledState = require("../states/CancelledState");
-const NoShowState = require("../states/NoShowState");
+const ReservedState = require("../reservation-states/ReservedState");
+const CheckedInState = require("../reservation-states/CheckedInState");
+const CompletedState = require("../reservation-states/CompletedState");
+const CancelledState = require("../reservation-states/CancelledState");
+const NoShowState = require("../reservation-states/NoShowState");
 
 class Reservation {
     constructor({
